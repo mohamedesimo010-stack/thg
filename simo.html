@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THG - منصة إدارة المهام والاستثمار</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'arabic': ['Segoe UI', 'Tahoma', 'Arial', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .slide-in { animation: slideIn 0.3s ease-out; }
+        @keyframes slideIn { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+        .admin-badge { background: linear-gradient(45deg, #ff6b6b, #ee5a24); }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Login/Register Screen -->
+    <div id="authScreen" class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
+            <div class="text-center mb-8">
+                <div class="w-20 h-20 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <span class="text-white text-2xl font-bold">T</span>
+                </div>
+                <h1 class="text-3xl font-bold text-gray-800 mb-2">THG Platform</h1>
+                <p class="text-gray-600">منصة إدارة المهام والاستثمار</p>
+            </div>
+
+            <div id="loginForm">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">تسجيل الدخول</h2>
+                <form onsubmit="handleLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">البريد الإلكتروني</label>
+                        <input type="email" id="loginEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">كلمة المرور</label>
+                        <input type="password" id="loginPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-3 rounded-lg font-medium hover:from-blue-600 hover:to-indigo-700 transition-all transform hover:scale-105">
+                        تسجيل الدخول
+                    </button>
+                </form>
+                <p class="text-center mt-4 text-gray-600">
+                    ليس لديك حساب؟ 
+                    <button onclick="showRegister()" class="text-blue-500 hover:text-blue-700 font-medium">إنشاء حساب جديد</button>
+                </p>
+                
+                <!-- Admin Login Button -->
+                <div class="mt-6 pt-4 border-t border-gray-200">
+                    <button onclick="showAdminLogin()" class="w-full admin-badge text-white py-2 rounded-lg font-medium hover:opacity-90 transition-all">
+                        🔐 دخول المدير
+                    </button>
+                </div>
+            </div>
+
+            <div id="registerForm" class="hidden">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">إنشاء حساب جديد</h2>
+                <form onsubmit="handleRegister(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">الاسم الكامل</label>
+                        <input type="text" id="registerName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">البريد الإلكتروني</label>
+                        <input type="email" id="registerEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">كلمة المرور</label>
+                        <input type="password" id="registerPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                    </div>
+                    <button type="submit" class="w-full bg-gradient-to-r from-green-500 to-emerald-600 text-white py-3 rounded-lg font-medium hover:from-green-600 hover:to-emerald-700 transition-all transform hover:scale-105">
+                        إنشاء الحساب
+                    </button>
+                </form>
+                <p class="text-center mt-4 text-gray-600">
+                    لديك حساب بالفعل؟ 
+                    <button onclick="showLogin()" class="text-blue-500 hover:text-blue-700 font-medium">تسجيل الدخول</button>
+                </p>
+            </div>
+
+            <!-- Admin Login Form -->
+            <div id="adminLoginForm" class="hidden">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6 text-center">🔐 دخول المدير</h2>
+                
+                <form onsubmit="handleAdminLogin(event)">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">اسم المستخدم</label>
+                        <input type="text" id="adminUsername" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all" placeholder="أدخل اسم المستخدم">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 text-sm font-medium mb-2">كلمة المرور</label>
+                        <input type="password" id="adminPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 focus:border-transparent transition-all" placeholder="أدخل كلمة المرور">
+                    </div>
+                    <button type="submit" class="w-full admin-badge text-white py-3 rounded-lg font-medium hover:opacity-90 transition-all">
+                        دخول لوحة التحكم
+                    </button>
+                </form>
+                <p class="text-center mt-4 text-gray-600">
+                    <button onclick="showLogin()" class="text-blue-500 hover:text-blue-700 font-medium">← العودة لتسجيل الدخول العادي</button>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main User App -->
+    <div id="mainApp" class="hidden">
+        <!-- Navigation -->
+        <nav class="bg-white shadow-lg">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">T</span>
+                        </div>
+                        <span class="text-xl font-bold text-blue-500">THG Platform</span>
+                    </div>
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <span id="userName" class="text-gray-700 font-medium"></span>
+                        <button onclick="logout()" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg transition-colors">
+                            تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Dashboard Content -->
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-8">مرحباً بك في منصة THG</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">الرصيد الحالي</p>
+                                <p id="currentBalance" class="text-3xl font-bold text-green-600">0 USDT</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-green-600 text-xl">💰</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">مستوى VIP</p>
+                                <p id="userVipLevel" class="text-3xl font-bold text-purple-600">VIP0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <span class="text-purple-600 text-xl">👑</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">المهام المكتملة</p>
+                                <p id="completedTasks" class="text-3xl font-bold text-blue-600">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span class="text-blue-600 text-xl">✅</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                    <button onclick="showRechargeModal()" class="bg-green-100 hover:bg-green-200 p-4 rounded-xl transition-colors">
+                        <div class="flex flex-col items-center space-y-2">
+                            <div class="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xl">💳</span>
+                            </div>
+                            <span class="text-green-700 font-medium">إيداع</span>
+                        </div>
+                    </button>
+                    
+                    <button onclick="showWithdrawModal()" class="bg-purple-100 hover:bg-purple-200 p-4 rounded-xl transition-colors">
+                        <div class="flex flex-col items-center space-y-2">
+                            <div class="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xl">💰</span>
+                            </div>
+                            <span class="text-purple-700 font-medium">سحب</span>
+                        </div>
+                    </button>
+                    
+                    <button onclick="completeTask()" class="bg-blue-100 hover:bg-blue-200 p-4 rounded-xl transition-colors">
+                        <div class="flex flex-col items-center space-y-2">
+                            <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xl">📋</span>
+                            </div>
+                            <span class="text-blue-700 font-medium">إكمال مهمة</span>
+                        </div>
+                    </button>
+                    
+                    <button onclick="showVipModal()" class="bg-yellow-100 hover:bg-yellow-200 p-4 rounded-xl transition-colors">
+                        <div class="flex flex-col items-center space-y-2">
+                            <div class="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center">
+                                <span class="text-white text-xl">👑</span>
+                            </div>
+                            <span class="text-yellow-700 font-medium">ترقية VIP</span>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">آخر العمليات</h3>
+                    <div id="recentTransactions" class="space-y-3">
+                        <p class="text-gray-500 text-center py-4">لا توجد عمليات حديثة</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminPanel" class="hidden">
+        <!-- Admin Navigation -->
+        <nav class="bg-gradient-to-r from-red-600 to-pink-600 shadow-lg">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="flex justify-between items-center py-4">
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <div class="w-10 h-10 admin-badge rounded-full flex items-center justify-center">
+                            <span class="text-white font-bold">A</span>
+                        </div>
+                        <span class="text-xl font-bold text-white">لوحة تحكم المدير</span>
+                    </div>
+                    <div class="flex items-center space-x-4 space-x-reverse">
+                        <span class="text-white font-medium">مرحباً، المدير</span>
+                        <button onclick="logout()" class="bg-white bg-opacity-20 hover:bg-opacity-30 text-white px-4 py-2 rounded-lg transition-colors">
+                            تسجيل الخروج
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Admin Content -->
+        <div class="max-w-7xl mx-auto px-4 py-8">
+            <div class="fade-in">
+                <h2 class="text-3xl font-bold text-gray-800 mb-8">نظرة عامة على المنصة</h2>
+                
+                <!-- Statistics Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">إجمالي المستخدمين</p>
+                                <p id="totalUsers" class="text-3xl font-bold text-blue-600">0</p>
+                            </div>
+                            <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                                <span class="text-blue-600 text-xl">👥</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">إجمالي الإيداعات</p>
+                                <p id="totalDeposits" class="text-3xl font-bold text-green-600">0 USDT</p>
+                            </div>
+                            <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                                <span class="text-green-600 text-xl">💰</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">إجمالي السحوبات</p>
+                                <p id="totalWithdrawals" class="text-3xl font-bold text-red-600">0 USDT</p>
+                            </div>
+                            <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center">
+                                <span class="text-red-600 text-xl">💸</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <p class="text-gray-600 text-sm">صافي الربح</p>
+                                <p id="netProfit" class="text-3xl font-bold text-purple-600">0 USDT</p>
+                            </div>
+                            <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                                <span class="text-purple-600 text-xl">📈</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Actions -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">إدارة المستخدمين</h3>
+                        <div class="space-y-3">
+                            <button onclick="showAddUserModal()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-medium transition-colors">
+                                + إضافة مستخدم
+                            </button>
+                            <button onclick="showUsersListModal()" class="w-full bg-gray-500 hover:bg-gray-600 text-white py-3 rounded-lg font-medium transition-colors">
+                                عرض جميع المستخدمين
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">إدارة الأموال</h3>
+                        <div class="space-y-3">
+                            <button onclick="showPendingDepositsModal()" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-medium transition-colors">
+                                الإيداعات المعلقة
+                            </button>
+                            <button onclick="showPendingWithdrawalsModal()" class="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-lg font-medium transition-colors">
+                                السحوبات المعلقة
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <h3 class="text-xl font-semibold text-gray-800 mb-4">إعدادات النظام</h3>
+                        <div class="space-y-3">
+                            <button onclick="showSystemSettingsModal()" class="w-full bg-purple-500 hover:bg-purple-600 text-white py-3 rounded-lg font-medium transition-colors">
+                                ⚙️ الإعدادات المتقدمة
+                            </button>
+                            <button onclick="exportData()" class="w-full bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-medium transition-colors">
+                                📥 تصدير البيانات
+                            </button>
+                            <button onclick="resetSystem()" class="w-full bg-red-500 hover:bg-red-600 text-white py-3 rounded-lg font-medium transition-colors">
+                                ⚠️ إعادة تعيين النظام
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-xl shadow-lg p-6">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">النشاط الأخير</h3>
+                    <div id="adminRecentActivity" class="space-y-3">
+                        <p class="text-gray-500 text-center py-4">لا يوجد نشاط حديث</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Recharge Modal -->
+    <div id="rechargeModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md slide-in">
+            <h3 class="text-xl font-semibold text-gray-800 mb-6">إيداع</h3>
+            
+            <!-- Contact Information -->
+            <div class="bg-blue-50 rounded-lg p-4 mb-6">
+                <h4 class="font-semibold text-blue-800 mb-3 text-center">للإيداع، تواصل معنا:</h4>
+                
+                <!-- Telegram -->
+                <div class="flex items-center justify-between p-3 bg-white rounded-lg mb-3 border border-blue-200">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-lg">📱</span>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800">Telegram</p>
+                            <p class="text-sm text-gray-600">@Cryptodeposit1</p>
+                        </div>
+                    </div>
+                    <button onclick="openTelegram()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        فتح
+                    </button>
+                </div>
+                
+                <!-- WhatsApp -->
+                <div class="flex items-center justify-between p-3 bg-white rounded-lg border border-green-200">
+                    <div class="flex items-center space-x-3 space-x-reverse">
+                        <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center">
+                            <span class="text-white text-lg">💬</span>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-800">WhatsApp</p>
+                            <p class="text-sm text-gray-600">+447877151450</p>
+                        </div>
+                    </div>
+                    <button onclick="openWhatsApp()" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors">
+                        فتح
+                    </button>
+                </div>
+            </div>
+            
+            <form onsubmit="handleDeposit(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">المبلغ (USDT)</label>
+                    <input type="number" id="depositAmount" min="1" step="0.01" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all" placeholder="أدخل المبلغ المطلوب">
+                </div>
+                
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-3 mb-4">
+                    <p class="text-yellow-800 text-sm text-center">
+                        ⚠️ لا يتم إضافة الرصيد إلا بعد التواصل وإرسال إثبات الدفع
+                    </p>
+                </div>
+                
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 bg-green-500 hover:bg-green-600 text-white py-3 rounded-lg font-medium transition-colors">
+                        بدء عملية الإيداع
+                    </button>
+                    <button type="button" onclick="hideRechargeModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-3 rounded-lg font-medium transition-colors">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Withdraw Modal -->
+    <div id="withdrawModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md slide-in">
+            <h3 class="text-xl font-semibold text-gray-800 mb-6">سحب</h3>
+            <form onsubmit="handleWithdraw(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">المبلغ (USDT)</label>
+                    <input type="number" id="withdrawAmount" min="5" step="0.01" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all" placeholder="الحد الأدنى: 5 USDT">
+                </div>
+                
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">شبكة السحب</label>
+                    <select id="withdrawNetwork" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all">
+                        <option value="">اختر الشبكة</option>
+                        <option value="USDT_TRC20">USDT TRC20</option>
+                        <option value="BNB_BEP20">BNB BEP20</option>
+                    </select>
+                </div>
+                
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">عنوان المحفظة</label>
+                    <input type="text" id="withdrawAddress" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all" placeholder="أدخل عنوان محفظتك">
+                </div>
+                
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 bg-purple-500 hover:bg-purple-600 text-white py-3 rounded-lg font-medium transition-colors">
+                        تأكيد السحب
+                    </button>
+                    <button type="button" onclick="hideWithdrawModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-3 rounded-lg font-medium transition-colors">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- VIP Modal -->
+    <div id="vipModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl slide-in">
+            <h3 class="text-xl font-semibold text-gray-800 mb-6">ترقية VIP</h3>
+            
+            <div id="vipPlansContainer" class="space-y-4 max-h-96 overflow-y-auto">
+                <!-- VIP plans will be populated here -->
+            </div>
+            
+            <div class="mt-6 text-center">
+                <button onclick="hideVipModal()" class="bg-gray-300 hover:bg-gray-400 text-gray-700 px-6 py-2 rounded-lg font-medium transition-colors">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add User Modal -->
+    <div id="addUserModal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-md slide-in">
+            <h3 class="text-xl font-semibold text-gray-800 mb-6">إضافة مستخدم جديد</h3>
+            <form onsubmit="handleAddUser(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">الاسم الكامل</label>
+                    <input type="text" id="addUserName" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">البريد الإلكتروني</label>
+                    <input type="email" id="addUserEmail" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">كلمة المرور</label>
+                    <input type="password" id="addUserPassword" required class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+                <div class="mb-6">
+                    <label class="block text-gray-700 text-sm font-medium mb-2">الرصيد الابتدائي (USDT)</label>
+                    <input type="number" id="addUserBalance" min="0" step="0.01" value="0" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all">
+                </div>
+                <div class="flex space-x-4 space-x-reverse">
+                    <button type="submit" class="flex-1 bg-blue-500 hover:bg-blue-600 text-white py-3 rounded-lg font-medium transition-colors">
+                        إضافة المستخدم
+                    </button>
+                    <button type="button" onclick="hideAddUserModal()" class="flex-1 bg-gray-300 hover:bg-gray-400 text-gray-700 py-3 rounded-lg font-medium transition-colors">
+                        إلغاء
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Simple Database System
+        class SimpleDB {
+            constructor() {
+                this.users = this.loadData('thg_users', {});
+                this.pendingDeposits = this.loadData('thg_pending_deposits', []);
+                this.pendingWithdrawals = this.loadData('thg_pending_withdrawals', []);
+                this.vipLevels = this.loadData('thg_vip_levels', this.getDefaultVipLevels());
+            }
+
+            loadData(key, defaultValue) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : defaultValue;
+                } catch (error) {
+                    console.error('Error loading data:', error);
+                    return defaultValue;
+                }
+            }
+
+            saveData(key, data) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(data));
+                } catch (error) {
+                    console.error('Error saving data:', error);
+                }
+            }
+
+            getDefaultVipLevels() {
+                return {
+                    0: { deposit: 0, dailyTasks: 1, taskReward: 0.05, icon: '🆓', description: 'مجاني للتجربة' },
+                    1: { deposit: 10, dailyTasks: 1, taskReward: 0.30, icon: '🥉', description: 'المستوى البرونزي' },
+                    2: { deposit: 25, dailyTasks: 2, taskReward: 0.80, icon: '🥈', description: 'المستوى الفضي' },
+                    3: { deposit: 50, dailyTasks: 3, taskReward: 1.50, icon: '🥇', description: 'المستوى الذهبي' },
+                    4: { deposit: 300, dailyTasks: 5, taskReward: 3.00, icon: '💎', description: 'المستوى البلاتيني' },
+                    5: { deposit: 500, dailyTasks: 7, taskReward: 5.00, icon: '💎', description: 'المستوى الماسي' },
+                    6: { deposit: 1000, dailyTasks: 10, taskReward: 8.00, icon: '👑', description: 'المستوى الملكي' }
+                };
+            }
+
+            // User methods
+            createUser(userData) {
+                const user = {
+                    ...userData,
+                    id: Date.now(),
+                    balance: userData.balance || 0,
+                    vipLevel: userData.vipLevel || 0,
+                    tasks: [],
+                    transactions: [],
+                    createdAt: new Date().toISOString(),
+                    lastLogin: new Date().toISOString(),
+                    isActive: true
+                };
+                
+                this.users[userData.email] = user;
+                this.saveData('thg_users', this.users);
+                return user;
+            }
+
+            getUser(email) {
+                return this.users[email] || null;
+            }
+
+            updateUser(email, updates) {
+                if (this.users[email]) {
+                    this.users[email] = { ...this.users[email], ...updates };
+                    this.saveData('thg_users', this.users);
+                    return this.users[email];
+                }
+                return null;
+            }
+
+            getAllUsers() {
+                return Object.values(this.users);
+            }
+
+            deleteUser(email) {
+                if (this.users[email]) {
+                    delete this.users[email];
+                    this.saveData('thg_users', this.users);
+                    return true;
+                }
+                return false;
+            }
+
+            // Deposit methods
+            addPendingDeposit(deposit) {
+                this.pendingDeposits.push({
+                    ...deposit,
+                    id: Date.now(),
+                    createdAt: new Date().toISOString()
+                });
+                this.saveData('thg_pending_deposits', this.pendingDeposits);
+            }
+
+            approvePendingDeposit(depositId) {
+                const depositIndex = this.pendingDeposits.findIndex(d => d.id === depositId);
+                if (depositIndex !== -1) {
+                    const deposit = this.pendingDeposits[depositIndex];
+                    
+                    // Add balance to user
+                    if (this.users[deposit.userEmail]) {
+                        this.users[deposit.userEmail].balance += deposit.amount;
+                        
+                        // Add transaction record
+                        if (!this.users[deposit.userEmail].transactions) {
+                            this.users[deposit.userEmail].transactions = [];
+                        }
+                        this.users[deposit.userEmail].transactions.push({
+                            type: 'deposit',
+                            amount: deposit.amount,
+                            status: 'approved',
+                            date: new Date().toISOString()
+                        });
+                        
+                        this.saveData('thg_users', this.users);
+                    }
+                    
+                    // Remove from pending
+                    this.pendingDeposits.splice(depositIndex, 1);
+                    this.saveData('thg_pending_deposits', this.pendingDeposits);
+                    
+                    return true;
+                }
+                return false;
+            }
+
+            // Statistics
+            getSystemStats() {
+                const users = this.getAllUsers();
+                const totalUsers = users.length;
+                
+                let totalDeposits = 0;
+                let totalWithdrawals = 0;
+                let totalRewardsPaid = 0;
+                
+                users.forEach(user => {
+                    if (user.transactions) {
+                        user.transactions.forEach(transaction => {
+                            if (transaction.type === 'deposit' && transaction.status === 'approved') {
+                                totalDeposits += transaction.amount;
+                            } else if (transaction.type === 'withdraw' && transaction.status === 'approved') {
+                                totalWithdrawals += transaction.amount;
+                            } else if (transaction.type === 'task_reward') {
+                                totalRewardsPaid += transaction.amount;
+                            }
+                        });
+                    }
+                });
+                
+                return {
+                    totalUsers,
+                    totalDeposits,
+                    totalWithdrawals,
+                    netProfit: totalDeposits - totalWithdrawals - totalRewardsPaid,
+                    totalRewardsPaid
+                };
+            }
+
+            exportData() {
+                return {
+                    users: this.users,
+                    pendingDeposits: this.pendingDeposits,
+                    pendingWithdrawals: this.pendingWithdrawals,
+                    vipLevels: this.vipLevels,
+                    exportDate: new Date().toISOString()
+                };
+            }
+
+            resetSystem() {
+                this.users = {};
+                this.pendingDeposits = [];
+                this.pendingWithdrawals = [];
+                this.vipLevels = this.getDefaultVipLevels();
+                
+                this.saveData('thg_users', this.users);
+                this.saveData('thg_pending_deposits', this.pendingDeposits);
+                this.saveData('thg_pending_withdrawals', this.pendingWithdrawals);
+                this.saveData('thg_vip_levels', this.vipLevels);
+            }
+        }
+
+        // Initialize Database
+        const db = new SimpleDB();
+
+        // App State
+        let currentUser = null;
+        let isAdmin = false;
+
+        // Initialize App
+        function initApp() {
+            const savedUser = localStorage.getItem('thg_current_user');
+            const savedAdmin = localStorage.getItem('thg_current_admin');
+            
+            if (savedAdmin === 'true') {
+                isAdmin = true;
+                showAdminPanel();
+            } else if (savedUser) {
+                try {
+                    currentUser = JSON.parse(savedUser);
+                    // Refresh user data from database
+                    currentUser = db.getUser(currentUser.email);
+                    if (currentUser) {
+                        showMainApp();
+                    } else {
+                        logout();
+                    }
+                } catch (error) {
+                    logout();
+                }
+            }
+        }
+
+        // Authentication Functions
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+
+            const user = db.getUser(email);
+            if (user && user.password === password && user.isActive) {
+                currentUser = user;
+                // Update last login
+                db.updateUser(email, { lastLogin: new Date().toISOString() });
+                currentUser = db.getUser(email);
+                localStorage.setItem('thg_current_user', JSON.stringify(currentUser));
+                showMainApp();
+                showNotification('تم تسجيل الدخول بنجاح!', 'success');
+            } else {
+                showNotification('البريد الإلكتروني أو كلمة المرور غير صحيحة', 'error');
+            }
+        }
+
+        function handleRegister(event) {
+            event.preventDefault();
+            const name = document.getElementById('registerName').value.trim();
+            const email = document.getElementById('registerEmail').value.trim();
+            const password = document.getElementById('registerPassword').value.trim();
+
+            if (db.getUser(email)) {
+                showNotification('هذا البريد الإلكتروني مسجل بالفعل', 'error');
+                return;
+            }
+
+            const newUser = db.createUser({
+                name: name,
+                email: email,
+                password: password
+            });
+
+            currentUser = newUser;
+            localStorage.setItem('thg_current_user', JSON.stringify(currentUser));
+            
+            showMainApp();
+            showNotification('تم إنشاء الحساب بنجاح!', 'success');
+        }
+
+        function handleAdminLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('adminUsername').value.trim();
+            const password = document.getElementById('adminPassword').value.trim();
+
+            if (username === 'admin' && password === 'admin123') {
+                isAdmin = true;
+                localStorage.setItem('thg_current_admin', 'true');
+                showAdminPanel();
+                showNotification('مرحباً بك في لوحة التحكم!', 'success');
+            } else {
+                showNotification('بيانات المدير غير صحيحة. استخدم: admin / admin123', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            isAdmin = false;
+            localStorage.removeItem('thg_current_user');
+            localStorage.removeItem('thg_current_admin');
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            showLogin();
+            showNotification('تم تسجيل الخروج بنجاح', 'success');
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+            document.getElementById('adminLoginForm').classList.add('hidden');
+        }
+
+        function showAdminLogin() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+            document.getElementById('adminLoginForm').classList.remove('hidden');
+        }
+
+        function showMainApp() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.remove('hidden');
+            document.getElementById('adminPanel').classList.add('hidden');
+            updateDashboard();
+        }
+
+        function showAdminPanel() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('mainApp').classList.add('hidden');
+            document.getElementById('adminPanel').classList.remove('hidden');
+            updateAdminDashboard();
+        }
+
+        // Dashboard Functions
+        function updateDashboard() {
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('currentBalance').textContent = currentUser.balance.toFixed(2) + ' USDT';
+                document.getElementById('userVipLevel').textContent = `VIP${currentUser.vipLevel || 0}`;
+                
+                const completedCount = (currentUser.tasks || []).filter(task => task.completed).length;
+                document.getElementById('completedTasks').textContent = completedCount;
+
+                // Update recent transactions
+                updateRecentTransactions();
+            }
+        }
+
+        function updateRecentTransactions() {
+            const recentTransactions = document.getElementById('recentTransactions');
+            if (currentUser.transactions && currentUser.transactions.length > 0) {
+                recentTransactions.innerHTML = currentUser.transactions.slice(-5).reverse().map(transaction => {
+                    let typeText = '';
+                    let colorClass = '';
+                    let sign = '';
+                    
+                    if (transaction.type === 'deposit') {
+                        typeText = 'إيداع';
+                        colorClass = 'text-green-600';
+                        sign = '+';
+                    } else if (transaction.type === 'withdraw') {
+                        typeText = 'سحب';
+                        colorClass = 'text-red-600';
+                        sign = '-';
+                    } else if (transaction.type === 'task_reward') {
+                        typeText = 'مكافأة مهمة';
+                        colorClass = 'text-blue-600';
+                        sign = '+';
+                    } else if (transaction.type === 'vip_upgrade') {
+                        typeText = `ترقية VIP${transaction.vipLevel}`;
+                        colorClass = 'text-purple-600';
+                        sign = '-';
+                    }
+                    
+                    return `
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <span class="text-gray-700 text-sm">${typeText}</span>
+                            <span class="font-medium ${colorClass}">
+                                ${sign}${transaction.amount.toFixed(2)} USDT
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                recentTransactions.innerHTML = '<p class="text-gray-500 text-center py-4">لا توجد عمليات حديثة</p>';
+            }
+        }
+
+        function updateAdminDashboard() {
+            const stats = db.getSystemStats();
+            
+            document.getElementById('totalUsers').textContent = stats.totalUsers;
+            document.getElementById('totalDeposits').textContent = stats.totalDeposits.toFixed(2) + ' USDT';
+            document.getElementById('totalWithdrawals').textContent = stats.totalWithdrawals.toFixed(2) + ' USDT';
+            document.getElementById('netProfit').textContent = stats.netProfit.toFixed(2) + ' USDT';
+
+            // Update recent activity
+            updateAdminRecentActivity();
+        }
+
+        function updateAdminRecentActivity() {
+            const recentActivity = document.getElementById('adminRecentActivity');
+            const allUsers = db.getAllUsers();
+            const activities = [];
+            
+            // Collect recent activities
+            allUsers.forEach(user => {
+                if (user.transactions) {
+                    user.transactions.forEach(transaction => {
+                        activities.push({
+                            ...transaction,
+                            userName: user.name,
+                            userEmail: user.email
+                        });
+                    });
+                }
+            });
+            
+            // Sort by date and take last 10
+            activities.sort((a, b) => new Date(b.date) - new Date(a.date));
+            const recentActivities = activities.slice(0, 10);
+            
+            if (recentActivities.length > 0) {
+                recentActivity.innerHTML = recentActivities.map(activity => {
+                    let typeText = '';
+                    let colorClass = '';
+                    
+                    if (activity.type === 'deposit') {
+                        typeText = 'إيداع';
+                        colorClass = 'text-green-600';
+                    } else if (activity.type === 'withdraw') {
+                        typeText = 'سحب';
+                        colorClass = 'text-red-600';
+                    } else if (activity.type === 'task_reward') {
+                        typeText = 'مكافأة مهمة';
+                        colorClass = 'text-blue-600';
+                    } else if (activity.type === 'vip_upgrade') {
+                        typeText = `ترقية VIP${activity.vipLevel}`;
+                        colorClass = 'text-purple-600';
+                    }
+                    
+                    return `
+                        <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                            <div>
+                                <span class="text-gray-700 text-sm font-medium">${activity.userName}</span>
+                                <span class="text-gray-500 text-sm"> - ${typeText}</span>
+                            </div>
+                            <span class="font-medium ${colorClass}">
+                                ${activity.amount.toFixed(2)} USDT
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                recentActivity.innerHTML = '<p class="text-gray-500 text-center py-4">لا يوجد نشاط حديث</p>';
+            }
+        }
+
+        // Task Functions
+        function completeTask() {
+            const vipLevel = currentUser.vipLevel || 0;
+            const vipInfo = db.vipLevels[vipLevel];
+            const taskReward = vipInfo.taskReward;
+            
+            // Check if user has completed tasks today
+            const today = new Date().toDateString();
+            const todayTasks = (currentUser.tasks || []).filter(task => {
+                return task.completedAt && new Date(task.completedAt).toDateString() === today;
+            });
+            
+            if (todayTasks.length >= vipInfo.dailyTasks) {
+                showNotification('لقد أكملت جميع المهام المتاحة لليوم', 'error');
+                return;
+            }
+            
+            // Add reward to balance
+            currentUser.balance += taskReward;
+            
+            // Add task to completed tasks
+            if (!currentUser.tasks) {
+                currentUser.tasks = [];
+            }
+            
+            currentUser.tasks.push({
+                id: Date.now(),
+                title: `مهمة ${todayTasks.length + 1}`,
+                reward: taskReward,
+                completed: true,
+                completedAt: new Date().toISOString()
+            });
+            
+            // Add transaction
+            if (!currentUser.transactions) {
+                currentUser.transactions = [];
+            }
+            currentUser.transactions.push({
+                type: 'task_reward',
+                amount: taskReward,
+                date: new Date().toISOString()
+            });
+            
+            // Update user in database
+            db.updateUser(currentUser.email, currentUser);
+            currentUser = db.getUser(currentUser.email);
+            
+            updateDashboard();
+            showNotification(`تم إكمال المهمة! +${taskReward.toFixed(2)} USDT`, 'success');
+        }
+
+        // VIP Functions
+        function showVipModal() {
+            updateVipPlans();
+            document.getElementById('vipModal').classList.remove('hidden');
+        }
+
+        function hideVipModal() {
+            document.getElementById('vipModal').classList.add('hidden');
+        }
+
+        function updateVipPlans() {
+            const currentLevel = currentUser.vipLevel || 0;
+            const vipPlansContainer = document.getElementById('vipPlansContainer');
+            let vipPlansHTML = '';
+            
+            for (let i = 0; i <= 6; i++) {
+                const vipData = db.vipLevels[i];
+                let cardClass = 'bg-white rounded-xl shadow-lg p-4 border-2 border-gray-200';
+                let buttonHTML = '';
+                
+                if (i === currentLevel) {
+                    cardClass = 'bg-white rounded-xl shadow-lg p-4 border-2 border-green-400';
+                    buttonHTML = '<div class="bg-green-100 text-green-800 px-4 py-2 rounded-lg font-medium text-sm">✓ نشط</div>';
+                } else if (i < currentLevel) {
+                    cardClass = 'bg-white rounded-xl shadow-lg p-4 border-2 border-gray-200 opacity-60';
+                    buttonHTML = '<div class="bg-gray-100 text-gray-600 px-4 py-2 rounded-lg font-medium text-sm">✓ مكتمل</div>';
+                } else {
+                    buttonHTML = `<button onclick="upgradeVip(${i})" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors">ترقية (${vipData.deposit} USDT)</button>`;
+                }
+                
+                const dailyEarnings = vipData.dailyTasks * vipData.taskReward;
+                
+                vipPlansHTML += `
+                    <div class="${cardClass}">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center space-x-3 space-x-reverse">
+                                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center">
+                                    <span class="text-2xl">${vipData.icon}</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-lg font-bold text-gray-800">VIP${i}</h3>
+                                    <p class="text-sm text-gray-600">${vipData.description}</p>
+                                    <div class="text-xs text-gray-500 mt-1">
+                                        <span>الإيداع: ${vipData.deposit} USDT</span> | 
+                                        <span>المهام: ${vipData.dailyTasks}</span> | 
+                                        <span>الربح اليومي: ${dailyEarnings.toFixed(2)} USDT</span>
+                                    </div>
+                                </div>
+                            </div>
+                            ${buttonHTML}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            vipPlansContainer.innerHTML = vipPlansHTML;
+        }
+
+        function upgradeVip(targetLevel) {
+            const requiredAmount = db.vipLevels[targetLevel].deposit;
+            const currentLevel = currentUser.vipLevel || 0;
+            
+            if (targetLevel <= currentLevel) {
+                showNotification('أنت بالفعل في هذا المستوى أو أعلى', 'error');
+                return;
+            }
+            
+            if (currentUser.balance < requiredAmount) {
+                showNotification(`رصيدك غير كافي. تحتاج إلى ${requiredAmount} USDT`, 'error');
+                return;
+            }
+            
+            const vipInfo = db.vipLevels[targetLevel];
+            const confirmMessage = `هل تريد الترقية إلى VIP${targetLevel}؟\n\nالتكلفة: ${requiredAmount} USDT\nالمهام اليومية: ${vipInfo.dailyTasks}\nمكافأة المهمة: ${vipInfo.taskReward} USDT`;
+            
+            if (confirm(confirmMessage)) {
+                // Deduct the upgrade cost
+                currentUser.balance -= requiredAmount;
+                currentUser.vipLevel = targetLevel;
+                
+                // Add transaction record
+                if (!currentUser.transactions) {
+                    currentUser.transactions = [];
+                }
+                currentUser.transactions.push({
+                    type: 'vip_upgrade',
+                    amount: requiredAmount,
+                    vipLevel: targetLevel,
+                    date: new Date().toISOString()
+                });
+                
+                // Update user in database
+                db.updateUser(currentUser.email, currentUser);
+                currentUser = db.getUser(currentUser.email);
+                
+                updateDashboard();
+                updateVipPlans();
+                
+                showNotification(`تم ترقيتك إلى VIP${targetLevel} بنجاح! 🎉`, 'success');
+            }
+        }
+
+        // Deposit Functions
+        function handleDeposit(event) {
+            event.preventDefault();
+            const amount = parseFloat(document.getElementById('depositAmount').value);
+            
+            if (amount < 1) {
+                showNotification('يرجى إدخال مبلغ صحيح', 'error');
+                return;
+            }
+            
+            // Add to pending deposits
+            db.addPendingDeposit({
+                userEmail: currentUser.email,
+                userName: currentUser.name,
+                amount: amount
+            });
+            
+            hideRechargeModal();
+            showNotification(`تم إرسال طلب الإيداع بمبلغ ${amount} USDT. يرجى التواصل معنا لإتمام العملية.`, 'success');
+            
+            // Reset form
+            document.getElementById('depositAmount').value = '';
+        }
+
+        function handleWithdraw(event) {
+            event.preventDefault();
+            const amount = parseFloat(document.getElementById('withdrawAmount').value);
+            const network = document.getElementById('withdrawNetwork').value;
+            const address = document.getElementById('withdrawAddress').value.trim();
+            
+            if (amount < 5) {
+                showNotification('الحد الأدنى للسحب هو 5 USDT', 'error');
+                return;
+            }
+            
+            if (!network || !address) {
+                showNotification('يرجى إدخال جميع البيانات المطلوبة', 'error');
+                return;
+            }
+            
+            const totalAmount = amount + 1; // Including network fee
+            if (totalAmount > currentUser.balance) {
+                showNotification(`الرصيد غير كافي. تحتاج إلى ${totalAmount} USDT (${amount} + 1 رسوم الشبكة)`, 'error');
+                return;
+            }
+            
+            // Deduct balance
+            currentUser.balance -= totalAmount;
+            
+            // Add transaction
+            if (!currentUser.transactions) {
+                currentUser.transactions = [];
+            }
+            
+            currentUser.transactions.push({
+                type: 'withdraw',
+                amount: amount,
+                network: network,
+                address: address,
+                networkFee: 1,
+                totalAmount: totalAmount,
+                status: 'pending',
+                date: new Date().toISOString()
+            });
+            
+            // Update user in database
+            db.updateUser(currentUser.email, currentUser);
+            currentUser = db.getUser(currentUser.email);
+            
+            updateDashboard();
+            hideWithdrawModal();
+            
+            const networkName = network === 'USDT_TRC20' ? 'USDT TRC20' : 'BNB BEP20';
+            showNotification(`تم إرسال طلب السحب بنجاح! المبلغ: ${amount} USDT عبر ${networkName}`, 'success');
+            
+            // Reset form
+            document.getElementById('withdrawAmount').value = '';
+            document.getElementById('withdrawNetwork').value = '';
+            document.getElementById('withdrawAddress').value = '';
+        }
+
+        // Admin Functions
+        function handleAddUser(event) {
+            event.preventDefault();
+            const name = document.getElementById('addUserName').value.trim();
+            const email = document.getElementById('addUserEmail').value.trim();
+            const password = document.getElementById('addUserPassword').value.trim();
+            const balance = parseFloat(document.getElementById('addUserBalance').value) || 0;
+
+            if (db.getUser(email)) {
+                showNotification('هذا البريد الإلكتروني مسجل بالفعل', 'error');
+                return;
+            }
+
+            const newUser = db.createUser({
+                name: name,
+                email: email,
+                password: password,
+                balance: balance
+            });
+
+            if (newUser) {
+                hideAddUserModal();
+                updateAdminDashboard();
+                showNotification('تم إضافة المستخدم بنجاح', 'success');
+                
+                // Reset form
+                document.getElementById('addUserName').value = '';
+                document.getElementById('addUserEmail').value = '';
+                document.getElementById('addUserPassword').value = '';
+                document.getElementById('addUserBalance').value = '0';
+            } else {
+                showNotification('حدث خطأ في إضافة المستخدم', 'error');
+            }
+        }
+
+        function showUsersListModal() {
+            const users = db.getAllUsers();
+            
+            // Create modal HTML
+            const modalHTML = `
+                <div id="usersListModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-4xl max-h-96 overflow-hidden slide-in">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800">إدارة المستخدمين</h3>
+                            <button onclick="hideUsersListModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                        </div>
+                        
+                        <div class="overflow-y-auto max-h-80">
+                            ${users.length === 0 ? 
+                                '<p class="text-gray-500 text-center py-8">لا يوجد مستخدمين مسجلين</p>' :
+                                `<div class="space-y-3">
+                                    ${users.map(user => `
+                                        <div class="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
+                                            <div class="flex-1">
+                                                <div class="flex items-center space-x-3 space-x-reverse mb-2">
+                                                    <h4 class="font-semibold text-gray-800">${user.name}</h4>
+                                                    <span class="px-2 py-1 bg-purple-100 text-purple-800 text-xs rounded-full">VIP${user.vipLevel || 0}</span>
+                                                    <span class="px-2 py-1 ${user.isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'} text-xs rounded-full">
+                                                        ${user.isActive ? 'نشط' : 'معطل'}
+                                                    </span>
+                                                </div>
+                                                <p class="text-sm text-gray-600">${user.email}</p>
+                                                <p class="text-sm text-gray-600">الرصيد: ${user.balance.toFixed(2)} USDT</p>
+                                                <p class="text-xs text-gray-500">تاريخ التسجيل: ${new Date(user.createdAt).toLocaleDateString('ar-SA')}</p>
+                                            </div>
+                                            <div class="flex space-x-2 space-x-reverse">
+                                                <button onclick="editUserBalance('${user.email}')" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm transition-colors">
+                                                    تعديل الرصيد
+                                                </button>
+                                                <button onclick="toggleUserStatus('${user.email}')" class="bg-yellow-500 hover:bg-yellow-600 text-white px-3 py-1 rounded text-sm transition-colors">
+                                                    ${user.isActive ? 'تعطيل' : 'تفعيل'}
+                                                </button>
+                                                <button onclick="deleteUser('${user.email}')" class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm transition-colors">
+                                                    حذف
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        function hideUsersListModal() {
+            const modal = document.getElementById('usersListModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function editUserBalance(email) {
+            const user = db.getUser(email);
+            if (!user) {
+                showNotification('المستخدم غير موجود', 'error');
+                return;
+            }
+            
+            const newBalance = prompt(`تعديل رصيد ${user.name}\nالرصيد الحالي: ${user.balance.toFixed(2)} USDT\n\nأدخل الرصيد الجديد:`, user.balance.toFixed(2));
+            
+            if (newBalance !== null && newBalance.trim() !== '') {
+                const parsedBalance = parseFloat(newBalance);
+                
+                if (isNaN(parsedBalance) || parsedBalance < 0) {
+                    showNotification('يرجى إدخال رقم صحيح أكبر من أو يساوي الصفر', 'error');
+                    return;
+                }
+                
+                const oldBalance = user.balance;
+                const updatedBalance = parsedBalance;
+                const difference = updatedBalance - oldBalance;
+                
+                // Update user balance
+                const updatedUser = db.updateUser(email, { balance: updatedBalance });
+                
+                if (updatedUser) {
+                    // Add transaction record
+                    if (!updatedUser.transactions) {
+                        updatedUser.transactions = [];
+                    }
+                    
+                    updatedUser.transactions.push({
+                        type: 'admin_adjustment',
+                        amount: difference,
+                        oldBalance: oldBalance,
+                        newBalance: updatedBalance,
+                        date: new Date().toISOString(),
+                        note: 'تعديل من المدير'
+                    });
+                    
+                    // Save the transaction
+                    db.updateUser(email, updatedUser);
+                    
+                    // Close modal and refresh
+                    hideUsersListModal();
+                    updateAdminDashboard();
+                    
+                    const changeText = difference >= 0 ? `+${difference.toFixed(2)}` : difference.toFixed(2);
+                    showNotification(`تم تحديث رصيد ${user.name} إلى ${updatedBalance.toFixed(2)} USDT (${changeText})`, 'success');
+                    
+                    // Refresh users list if still open
+                    setTimeout(() => {
+                        showUsersListModal();
+                    }, 100);
+                } else {
+                    showNotification('حدث خطأ في تحديث الرصيد', 'error');
+                }
+            }
+        }
+
+        function toggleUserStatus(email) {
+            const user = db.getUser(email);
+            if (!user) return;
+            
+            const newStatus = !user.isActive;
+            db.updateUser(email, { isActive: newStatus });
+            
+            hideUsersListModal();
+            updateAdminDashboard();
+            showNotification(`تم ${newStatus ? 'تفعيل' : 'تعطيل'} حساب ${user.name}`, 'success');
+        }
+
+        function deleteUser(email) {
+            const user = db.getUser(email);
+            if (!user) return;
+            
+            if (confirm(`هل أنت متأكد من حذف المستخدم "${user.name}"؟\nهذا الإجراء لا يمكن التراجع عنه!`)) {
+                db.deleteUser(email);
+                hideUsersListModal();
+                updateAdminDashboard();
+                showNotification(`تم حذف المستخدم ${user.name}`, 'success');
+            }
+        }
+
+        function showPendingDepositsModal() {
+            const pendingDeposits = db.pendingDeposits;
+            
+            // Create modal HTML
+            const modalHTML = `
+                <div id="depositsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-4xl max-h-96 overflow-hidden slide-in">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800">الإيداعات المعلقة</h3>
+                            <button onclick="hideDepositsModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                        </div>
+                        
+                        <div class="overflow-y-auto max-h-80">
+                            ${pendingDeposits.length === 0 ? 
+                                '<p class="text-gray-500 text-center py-8">لا توجد إيداعات معلقة</p>' :
+                                `<div class="space-y-3">
+                                    ${pendingDeposits.map(deposit => `
+                                        <div class="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
+                                            <div class="flex-1">
+                                                <h4 class="font-semibold text-gray-800 mb-1">${deposit.userName}</h4>
+                                                <p class="text-sm text-gray-600">${deposit.userEmail}</p>
+                                                <p class="text-lg font-bold text-green-600">${deposit.amount.toFixed(2)} USDT</p>
+                                                <p class="text-xs text-gray-500">تاريخ الطلب: ${new Date(deposit.createdAt).toLocaleString('ar-SA')}</p>
+                                            </div>
+                                            <div class="flex space-x-2 space-x-reverse">
+                                                <button onclick="approveDeposit(${deposit.id})" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded text-sm transition-colors">
+                                                    موافقة
+                                                </button>
+                                                <button onclick="rejectDeposit(${deposit.id})" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm transition-colors">
+                                                    رفض
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        function hideDepositsModal() {
+            const modal = document.getElementById('depositsModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function approveDeposit(depositId) {
+            if (db.approvePendingDeposit(depositId)) {
+                hideDepositsModal();
+                updateAdminDashboard();
+                showNotification('تم الموافقة على الإيداع بنجاح', 'success');
+            }
+        }
+
+        function rejectDeposit(depositId) {
+            const depositIndex = db.pendingDeposits.findIndex(d => d.id === depositId);
+            if (depositIndex !== -1) {
+                const deposit = db.pendingDeposits[depositIndex];
+                
+                if (confirm(`هل أنت متأكد من رفض إيداع ${deposit.userName} بمبلغ ${deposit.amount} USDT؟`)) {
+                    db.pendingDeposits.splice(depositIndex, 1);
+                    db.saveData('thg_pending_deposits', db.pendingDeposits);
+                    
+                    hideDepositsModal();
+                    updateAdminDashboard();
+                    showNotification('تم رفض الإيداع', 'success');
+                }
+            }
+        }
+
+        function showPendingWithdrawalsModal() {
+            // Get all users with pending withdrawals
+            const allUsers = db.getAllUsers();
+            const pendingWithdrawals = [];
+            
+            allUsers.forEach(user => {
+                if (user.transactions) {
+                    user.transactions.forEach((transaction, index) => {
+                        if (transaction.type === 'withdraw' && transaction.status === 'pending') {
+                            pendingWithdrawals.push({
+                                ...transaction,
+                                userName: user.name,
+                                userEmail: user.email,
+                                transactionIndex: index
+                            });
+                        }
+                    });
+                }
+            });
+            
+            // Create modal HTML
+            const modalHTML = `
+                <div id="withdrawalsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-4xl max-h-96 overflow-hidden slide-in">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800">السحوبات المعلقة</h3>
+                            <button onclick="hideWithdrawalsModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                        </div>
+                        
+                        <div class="overflow-y-auto max-h-80">
+                            ${pendingWithdrawals.length === 0 ? 
+                                '<p class="text-gray-500 text-center py-8">لا توجد سحوبات معلقة</p>' :
+                                `<div class="space-y-3">
+                                    ${pendingWithdrawals.map(withdrawal => `
+                                        <div class="bg-gray-50 rounded-lg p-4 flex justify-between items-center">
+                                            <div class="flex-1">
+                                                <h4 class="font-semibold text-gray-800 mb-1">${withdrawal.userName}</h4>
+                                                <p class="text-sm text-gray-600">${withdrawal.userEmail}</p>
+                                                <p class="text-lg font-bold text-red-600">${withdrawal.amount.toFixed(2)} USDT</p>
+                                                <p class="text-sm text-gray-600">الشبكة: ${withdrawal.network === 'USDT_TRC20' ? 'USDT TRC20' : 'BNB BEP20'}</p>
+                                                <p class="text-xs text-gray-500 break-all">العنوان: ${withdrawal.address}</p>
+                                                <p class="text-xs text-gray-500">تاريخ الطلب: ${new Date(withdrawal.date).toLocaleString('ar-SA')}</p>
+                                            </div>
+                                            <div class="flex space-x-2 space-x-reverse">
+                                                <button onclick="approveWithdrawal('${withdrawal.userEmail}', ${withdrawal.transactionIndex})" class="bg-green-500 hover:bg-green-600 text-white px-4 py-2 rounded text-sm transition-colors">
+                                                    موافقة
+                                                </button>
+                                                <button onclick="rejectWithdrawal('${withdrawal.userEmail}', ${withdrawal.transactionIndex})" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded text-sm transition-colors">
+                                                    رفض
+                                                </button>
+                                            </div>
+                                        </div>
+                                    `).join('')}
+                                </div>`
+                            }
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        function hideWithdrawalsModal() {
+            const modal = document.getElementById('withdrawalsModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function approveWithdrawal(userEmail, transactionIndex) {
+            const user = db.getUser(userEmail);
+            if (user && user.transactions && user.transactions[transactionIndex]) {
+                user.transactions[transactionIndex].status = 'approved';
+                user.transactions[transactionIndex].approvedAt = new Date().toISOString();
+                
+                db.updateUser(userEmail, user);
+                
+                hideWithdrawalsModal();
+                updateAdminDashboard();
+                showNotification(`تم الموافقة على سحب ${user.name}`, 'success');
+            }
+        }
+
+        function rejectWithdrawal(userEmail, transactionIndex) {
+            const user = db.getUser(userEmail);
+            if (user && user.transactions && user.transactions[transactionIndex]) {
+                const withdrawal = user.transactions[transactionIndex];
+                
+                if (confirm(`هل أنت متأكد من رفض سحب ${user.name} بمبلغ ${withdrawal.amount} USDT؟\nسيتم إرجاع المبلغ إلى رصيد المستخدم.`)) {
+                    // Return money to user balance
+                    user.balance += withdrawal.totalAmount;
+                    
+                    // Update transaction status
+                    user.transactions[transactionIndex].status = 'rejected';
+                    user.transactions[transactionIndex].rejectedAt = new Date().toISOString();
+                    
+                    // Add refund transaction
+                    user.transactions.push({
+                        type: 'refund',
+                        amount: withdrawal.totalAmount,
+                        originalWithdrawal: withdrawal.amount,
+                        date: new Date().toISOString(),
+                        note: 'إرجاع مبلغ السحب المرفوض'
+                    });
+                    
+                    db.updateUser(userEmail, user);
+                    
+                    hideWithdrawalsModal();
+                    updateAdminDashboard();
+                    showNotification(`تم رفض السحب وإرجاع المبلغ إلى ${user.name}`, 'success');
+                }
+            }
+        }
+
+        function exportData() {
+            try {
+                const data = db.exportData();
+                const dataStr = JSON.stringify(data, null, 2);
+                const dataBlob = new Blob([dataStr], {type: 'application/json'});
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `thg_backup_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showNotification('تم تصدير البيانات بنجاح', 'success');
+            } catch (error) {
+                console.error('Export error:', error);
+                showNotification('حدث خطأ في تصدير البيانات', 'error');
+            }
+        }
+
+        function resetSystem() {
+            if (confirm('هل أنت متأكد من إعادة تعيين النظام؟ سيتم حذف جميع البيانات!')) {
+                if (confirm('تأكيد أخير: هذا الإجراء لا يمكن التراجع عنه!')) {
+                    try {
+                        db.resetSystem();
+                        updateAdminDashboard();
+                        showNotification('تم إعادة تعيين النظام بنجاح', 'success');
+                    } catch (error) {
+                        console.error('Reset error:', error);
+                        showNotification('حدث خطأ في إعادة تعيين النظام', 'error');
+                    }
+                }
+            }
+        }
+
+        function showSystemSettingsModal() {
+            const modalHTML = `
+                <div id="systemSettingsModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
+                    <div class="bg-white rounded-xl shadow-2xl p-6 w-full max-w-2xl slide-in">
+                        <div class="flex justify-between items-center mb-6">
+                            <h3 class="text-xl font-semibold text-gray-800">إعدادات النظام المتقدمة</h3>
+                            <button onclick="hideSystemSettingsModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+                        </div>
+                        
+                        <div class="space-y-6">
+                            <!-- VIP Settings -->
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-800 mb-3">إعدادات VIP</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button onclick="editVipLevels()" class="bg-purple-500 hover:bg-purple-600 text-white py-2 px-4 rounded transition-colors">
+                                        تعديل مستويات VIP
+                                    </button>
+                                    <button onclick="resetVipLevels()" class="bg-orange-500 hover:bg-orange-600 text-white py-2 px-4 rounded transition-colors">
+                                        إعادة تعيين VIP
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Database Management -->
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-800 mb-3">إدارة قاعدة البيانات</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button onclick="exportData()" class="bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded transition-colors">
+                                        📥 تصدير البيانات
+                                    </button>
+                                    <button onclick="importData()" class="bg-green-500 hover:bg-green-600 text-white py-2 px-4 rounded transition-colors">
+                                        📤 استيراد البيانات
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- System Actions -->
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-800 mb-3">إجراءات النظام</h4>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <button onclick="clearCache()" class="bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 rounded transition-colors">
+                                        🗑️ مسح التخزين المؤقت
+                                    </button>
+                                    <button onclick="resetSystem()" class="bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded transition-colors">
+                                        ⚠️ إعادة تعيين النظام
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- System Info -->
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <h4 class="font-semibold text-gray-800 mb-3">معلومات النظام</h4>
+                                <div class="text-sm text-gray-600 space-y-1">
+                                    <p>إصدار المنصة: v2.0</p>
+                                    <p>تاريخ آخر تحديث: ${new Date().toLocaleDateString('ar-SA')}</p>
+                                    <p>حجم البيانات: ${(JSON.stringify(db.exportData()).length / 1024).toFixed(2)} KB</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+        }
+
+        function hideSystemSettingsModal() {
+            const modal = document.getElementById('systemSettingsModal');
+            if (modal) {
+                modal.remove();
+            }
+        }
+
+        function editVipLevels() {
+            const currentLevels = JSON.stringify(db.vipLevels, null, 2);
+            const newLevels = prompt('تعديل مستويات VIP (JSON format):\n\nملاحظة: كن حذراً عند التعديل!', currentLevels);
+            
+            if (newLevels && newLevels !== currentLevels) {
+                try {
+                    const parsedLevels = JSON.parse(newLevels);
+                    db.vipLevels = parsedLevels;
+                    db.saveData('thg_vip_levels', db.vipLevels);
+                    showNotification('تم تحديث مستويات VIP بنجاح', 'success');
+                } catch (error) {
+                    showNotification('خطأ في تنسيق JSON. لم يتم الحفظ.', 'error');
+                }
+            }
+        }
+
+        function resetVipLevels() {
+            if (confirm('هل تريد إعادة تعيين مستويات VIP إلى الإعدادات الافتراضية؟')) {
+                db.vipLevels = db.getDefaultVipLevels();
+                db.saveData('thg_vip_levels', db.vipLevels);
+                showNotification('تم إعادة تعيين مستويات VIP', 'success');
+            }
+        }
+
+        function importData() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = '.json';
+            input.onchange = function(event) {
+                const file = event.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        try {
+                            const importedData = JSON.parse(e.target.result);
+                            
+                            if (confirm('هل أنت متأكد من استيراد هذه البيانات؟ سيتم استبدال البيانات الحالية!')) {
+                                if (importedData.users) db.users = importedData.users;
+                                if (importedData.pendingDeposits) db.pendingDeposits = importedData.pendingDeposits;
+                                if (importedData.pendingWithdrawals) db.pendingWithdrawals = importedData.pendingWithdrawals;
+                                if (importedData.vipLevels) db.vipLevels = importedData.vipLevels;
+                                
+                                // Save all data
+                                db.saveData('thg_users', db.users);
+                                db.saveData('thg_pending_deposits', db.pendingDeposits);
+                                db.saveData('thg_pending_withdrawals', db.pendingWithdrawals);
+                                db.saveData('thg_vip_levels', db.vipLevels);
+                                
+                                updateAdminDashboard();
+                                showNotification('تم استيراد البيانات بنجاح', 'success');
+                            }
+                        } catch (error) {
+                            showNotification('خطأ في قراءة ملف البيانات', 'error');
+                        }
+                    };
+                    reader.readAsText(file);
+                }
+            };
+            input.click();
+        }
+
+        function clearCache() {
+            if (confirm('هل تريد مسح جميع بيانات التخزين المؤقت؟\nسيتم تسجيل خروج جميع المستخدمين.')) {
+                // Clear session data only, keep main database
+                localStorage.removeItem('thg_current_user');
+                localStorage.removeItem('thg_current_admin');
+                
+                showNotification('تم مسح التخزين المؤقت', 'success');
+                
+                // Logout after 2 seconds
+                setTimeout(() => {
+                    logout();
+                }, 2000);
+            }
+        }
+
+        // Modal Functions
+        function showAddUserModal() {
+            document.getElementById('addUserModal').classList.remove('hidden');
+        }
+
+        function hideAddUserModal() {
+            document.getElementById('addUserModal').classList.add('hidden');
+        }
+
+        function showRechargeModal() {
+            document.getElementById('rechargeModal').classList.remove('hidden');
+        }
+
+        function hideRechargeModal() {
+            document.getElementById('rechargeModal').classList.add('hidden');
+        }
+
+        function showWithdrawModal() {
+            document.getElementById('withdrawModal').classList.remove('hidden');
+        }
+
+        function hideWithdrawModal() {
+            document.getElementById('withdrawModal').classList.add('hidden');
+        }
+
+        // Contact Functions
+        function openTelegram() {
+            window.open('https://t.me/Cryptodeposit1', '_blank', 'noopener,noreferrer');
+        }
+
+        function openWhatsApp() {
+            const message = encodeURIComponent('مرحباً، أريد المساعدة في عملية الإيداع');
+            window.open(`https://wa.me/447877151450?text=${message}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `fixed top-4 right-4 z-50 p-4 rounded-lg shadow-lg text-white font-medium max-w-sm slide-in`;
+            
+            if (type === 'success') {
+                notification.className += ' bg-green-500';
+            } else if (type === 'error') {
+                notification.className += ' bg-red-500';
+            } else {
+                notification.className += ' bg-blue-500';
+            }
+            
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 5000);
+        }
+
+        // Initialize app when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initApp();
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'982821abe0eb0d4b',t:'MTc1ODQ0MjcwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
